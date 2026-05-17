@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Modern To-Do App</title>
+
+<style>
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: white;
+}
+
+.container {
+  width: 420px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(15px);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.input-box {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  outline: none;
+}
+
+button {
+  background: #00c6ff;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+.filters {
+  display: flex;
+  justify-content: space-between;
+  margin: 15px 0;
+}
+
+.filter {
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.2);
+  transition: 0.3s;
+}
+
+.filter:hover {
+  background: rgba(255,255,255,0.4);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  background: rgba(255,255,255,0.15);
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.task-text {
+  cursor: pointer;
+}
+
+.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.delete {
+  background: #ff4d4d;
+  border: none;
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>✨ My Tasks</h1>
+
+  <!-- INPUT -->
+  <div class="input-box">
+    <input id="taskInput" type="text" placeholder="Add a task...">
+    <button onclick="addTask()">Add</button>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <div class="filter" onclick="setFilter('all')">All</div>
+    <div class="filter" onclick="setFilter('active')">Active</div>
+    <div class="filter" onclick="setFilter('completed')">Done</div>
+  </div>
+
+  <!-- TASKS -->
+  <ul id="list"></ul>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let filter = "all";
+
+// SAVE
+function save() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// ADD
+function addTask() {
+  let input = document.getElementById("taskInput");
+  if (!input.value.trim()) return;
+
+  tasks.push({
+    id: Date.now(),
+    text: input.value,
+    done: false
+  });
+
+  input.value = "";
+  save();
+  render();
+}
+
+// TOGGLE
+function toggle(id) {
+  tasks = tasks.map(t =>
+    t.id === id ? {...t, done: !t.done} : t
+  );
+
+  save();
+  render();
+}
+
+// DELETE
+function removeTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  save();
+  render();
+}
+
+// FILTER
+function setFilter(type) {
+  filter = type;
+  render();
+}
+
+// FILTER LOGIC
+function getTasks() {
+  if (filter === "active") return tasks.filter(t => !t.done);
+  if (filter === "completed") return tasks.filter(t => t.done);
+  return tasks;
+}
+
+// RENDER
+function render() {
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  getTasks().forEach(task => {
+    let li = document.createElement("li");
+
+    li.innerHTML = `
+      <span class="task-text ${task.done ? 'completed' : ''}"
+            onclick="toggle(${task.id})">
+        ${task.text}
+      </span>
+      <button class="delete" onclick="removeTask(${task.id})">✕</button>
+    `;
+
+    list.appendChild(li);
+  });
+}
+
+render();
+
+</script>
+
+</body>
+</html>
